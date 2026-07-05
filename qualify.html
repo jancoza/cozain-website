@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Assessment — Cozain Consulting</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #F7F8FC;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .top-bar {
+      background: #1A237E;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .top-bar-logo {
+      width: 36px; height: 36px;
+      background: #C8963E;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #fff; font-size: 14px;
+    }
+    .top-bar-name { color: #fff; font-weight: 700; font-size: 16px; }
+
+    .page-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 48px 40px;
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.1);
+    }
+    .card-header { margin-bottom: 32px; }
+    .card-tag {
+      display: inline-block;
+      background: #CC0000;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 4px 12px;
+      border-radius: 4px;
+      margin-bottom: 14px;
+    }
+    .card-header h1 { font-size: 1.6rem; color: #1A237E; margin-bottom: 8px; }
+    .card-header p { color: #666; font-size: 15px; line-height: 1.6; }
+
+    .progress-bar {
+      height: 4px;
+      background: #eee;
+      border-radius: 2px;
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1A237E, #C8963E);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    .form-group { margin-bottom: 22px; }
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .radio-group { display: flex; flex-direction: column; gap: 10px; }
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .radio-option:hover { border-color: #1A237E; background: #f8f9ff; }
+    .radio-option input[type="radio"] { accent-color: #1A237E; width: 18px; height: 18px; flex-shrink: 0; }
+    .radio-option span { font-size: 14px; color: #444; }
+    .radio-option.selected { border-color: #1A237E; background: #f0f3ff; }
+
+    .select-field {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      color: #333;
+      background: #fafafa;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      cursor: pointer;
+      outline: none;
+    }
+    .select-field:focus { border-color: #1A237E; box-shadow: 0 0 0 3px rgba(26,35,126,0.1); }
+
+    .textarea-field {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #333;
+      background: #fafafa;
+      resize: vertical;
+      min-height: 90px;
+      font-family: inherit;
+      outline: none;
+    }
+    .textarea-field:focus { border-color: #1A237E; background: #fff; box-shadow: 0 0 0 3px rgba(26,35,126,0.1); }
+
+    .btn-submit {
+      width: 100%;
+      padding: 15px;
+      background: #1A237E;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 8px;
+    }
+    .btn-submit:hover { background: #141a5e; }
+    .btn-submit:disabled { background: #aaa; cursor: not-allowed; }
+
+    .success-state {
+      text-align: center;
+      padding: 16px 0;
+      display: none;
+    }
+    .success-icon { font-size: 56px; margin-bottom: 20px; }
+    .success-state h2 { color: #1A237E; margin-bottom: 12px; font-size: 1.4rem; }
+    .success-state p { color: #555; line-height: 1.7; }
+    .success-state .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #25D366;
+      color: #fff;
+      padding: 13px 28px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      margin-top: 24px;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .success-state .wa-btn:hover { background: #1da851; }
+
+    @media (max-width: 600px) {
+      .card { padding: 32px 20px; }
+      .card-header h1 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-bar-logo">CC</div>
+    <span class="top-bar-name">Cozain Consulting</span>
+  </div>
+
+  <div class="page-wrap">
+    <div class="card">
+
+      <!-- Progress bar -->
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+
+      <div class="card-header">
+        <div class="card-tag">2-MINUTE ASSESSMENT</div>
+        <h1>Let's Build Your Business Plan</h1>
+        <p>Answer 4 quick questions so we can recommend the right services and investment for your business.</p>
+      </div>
+
+      <form id="qualifyForm">
+
+        <!-- Hidden email field — pre-filled from URL param -->
+        <input type="hidden" id="qEmail" name="email">
+
+        <!-- Q1: Service Needed -->
+        <div class="form-group">
+          <label>1. Which service do you need most urgently?</label>
+          <select class="select-field" id="qService" name="service" required>
+            <option value="">— Select a service —</option>
+            <option value="business_name">Business Name Registration (₦25,000)</option>
+            <option value="tin">TIN Registration (₦15,000)</option>
+            <option value="ltd">Ltd Company Registration (₦120,000)</option>
+            <option value="trustee">Incorporated Trustee (₦150,000)</option>
+            <option value="returns">Annual Returns Filing (₦30,000)</option>
+            <option value="expense">Expense Management Setup (₦100,000)</option>
+            <option value="tax">Tax Planning (₦100,000+)</option>
+            <option value="automation">Business Automation (₦200,000+)</option>
+            <option value="dashboard">Financial Reporting Dashboard (₦100,000+)</option>
+            <option value="payroll">Cash Flow &amp; Payroll (₦60,000+)</option>
+          </select>
+        </div>
+
+        <!-- Q2: Budget -->
+        <div class="form-group">
+          <label>2. What is your current budget range for this service?</label>
+          <div class="radio-group" id="budgetGroup">
+            <label class="radio-option">
+              <input type="radio" name="budget" value="low">
+              <span>Under ₦50,000 — Starting out, budget is tight</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="budget" value="medium">
+              <span>₦50,000 – ₦150,000 — Ready to invest in the right solution</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="budget" value="high">
+              <span>₦150,000+ — Quality is the priority, budget is not an issue</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Q3: Urgency -->
+        <div class="form-group">
+          <label>3. How soon do you need this done?</label>
+          <div class="radio-group" id="urgencyGroup">
+            <label class="radio-option">
+              <input type="radio" name="urgency" value="immediate">
+              <span>Immediately — I need this within the next 1–2 weeks</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="urgency" value="soon">
+              <span>Soon — Within the next 1 month</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="urgency" value="planning">
+              <span>Planning ahead — Within 3 months</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Q4: Notes -->
+        <div class="form-group">
+          <label>4. Briefly describe your business or situation <em>(optional)</em></label>
+          <textarea
+            class="textarea-field"
+            id="qNotes"
+            name="notes"
+            placeholder="e.g. I run a small trading business in Lagos, I need to register as a Limited Company before approaching a bank for a loan..."
+            maxlength="600"></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit" id="qualifySubmit">
+          Submit My Assessment →
+        </button>
+
+      </form>
+
+      <!-- Success state -->
+      <div class="success-state" id="qualifySuccess">
+        <div class="success-icon" id="successIcon">🎉</div>
+        <h2 id="successTitle">You're All Set!</h2>
+        <p id="successMsg">Thank you for completing the assessment. Check your inbox — we've sent you a personalised recommendation.</p>
+        <a href="https://wa.me/WHATSAPP_NUMBER" class="wa-btn" target="_blank">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" width="20" height="20">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+          </svg>
+          Chat with Collins on WhatsApp
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Pre-fill email from URL
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var email  = params.get('email') || '';
+      document.getElementById('qEmail').value = decodeURIComponent(email);
+
+      // Progress bar animation
+      var progress = 0;
+      var fill = document.getElementById('progressFill');
+      var fields = ['qService', 'budgetGroup', 'urgencyGroup'];
+
+      function updateProgress() {
+        var filled = 0;
+        if (document.getElementById('qService').value) filled++;
+        if (document.querySelector('input[name="budget"]:checked')) filled++;
+        if (document.querySelector('input[name="urgency"]:checked')) filled++;
+        fill.style.width = Math.round((filled / 3) * 100) + '%';
+      }
+
+      document.getElementById('qService').addEventListener('change', updateProgress);
+
+      // Radio option visual selection
+      document.querySelectorAll('.radio-option input[type="radio"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          var group = this.closest('.radio-group');
+          group.querySelectorAll('.radio-option').forEach(function (opt) {
+            opt.classList.remove('selected');
+          });
+          this.closest('.radio-option').classList.add('selected');
+          updateProgress();
+        });
+      });
+
+      // Form submit
+      document.getElementById('qualifyForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var service  = document.getElementById('qService').value;
+        var budget   = document.querySelector('input[name="budget"]:checked');
+        var urgency  = document.querySelector('input[name="urgency"]:checked');
+        var notes    = document.getElementById('qNotes').value.trim();
+        var email    = document.getElementById('qEmail').value.trim();
+        var btn      = document.getElementById('qualifySubmit');
+
+        if (!service) { alert('Please select a service.'); return; }
+        if (!budget)  { alert('Please select your budget range.'); return; }
+        if (!urgency) { alert('Please select your urgency.'); return; }
+
+        btn.disabled = true;
+        btn.textContent = 'Submitting…';
+        fill.style.width = '100%';
+
+        google.script.run
+          .withSuccessHandler(function (result) {
+            document.getElementById('qualifyForm').style.display = 'none';
+            var successDiv = document.getElementById('qualifySuccess');
+            successDiv.style.display = 'block';
+
+            if (result && result.message === 'qualified') {
+              document.getElementById('successIcon').textContent   = '🎉';
+              document.getElementById('successTitle').textContent  = 'Great news — you\'re a fit!';
+              document.getElementById('successMsg').textContent    =
+                'We\'ve sent your personalised proposal and payment link to your email. Check your inbox now!';
+            } else {
+              document.getElementById('successIcon').textContent   = '👍';
+              document.getElementById('successTitle').textContent  = 'Thanks for completing the assessment!';
+              document.getElementById('successMsg').textContent    =
+                'We\'ll review your answers and send you a tailored recommendation within 24 hours.';
+            }
+          })
+          .withFailureHandler(function (err) {
+            btn.disabled = false;
+            btn.textContent = 'Submit My Assessment →';
+            alert('Connection error. Please try again or contact us on WhatsApp.');
+          })
+          .saveQualification_({
+            email:   email,
+            service: service,
+            budget:  budget ? budget.value : '',
+            urgency: urgency ? urgency.value : '',
+            notes:   notes,
+          });
+      });
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — Cozain Consulting</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F0F2F5;color:#1a1a2e;font-size:14px}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{background:#fff;border-radius:12px;padding:40px;width:100%;max-width:380px;box-shadow:0 8px 32px rgba(0,0,0,.12);text-align:center}
+.login-card h1{font-size:1.4rem;color:#1A237E;margin:16px 0 8px}
+.login-card p{color:#666;margin-bottom:28px;font-size:14px}
+.login-logo{width:56px;height:56px;background:#C8963E;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#fff;margin:0 auto}
+.pin-wrap{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+.pin-box{width:48px;height:56px;border:2px solid #ddd;border-radius:8px;text-align:center;font-size:22px;font-weight:700;color:#1A237E;outline:none;transition:border-color .2s}
+.pin-box:focus{border-color:#1A237E;box-shadow:0 0 0 3px rgba(26,35,126,.1)}
+.btn{display:block;width:100%;padding:13px;background:#1A237E;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;transition:background .2s}
+.btn:hover{background:#141a5e}
+.btn:disabled{background:#aaa;cursor:not-allowed}
+.err-msg{color:#CC0000;font-size:13px;margin-bottom:12px;min-height:18px}
+
+/* Dashboard */
+.dash{display:none;padding:0}
+.dash-nav{background:#1A237E;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.dash-nav-brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:16px}
+.dash-nav-logo{width:34px;height:34px;background:#C8963E;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff}
+.logout-btn{background:rgba(255,255,255,.15);color:#fff;border:none;padding:7px 16px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit}
+.logout-btn:hover{background:rgba(255,255,255,.25)}
+
+.dash-body{max-width:1160px;margin:0 auto;padding:32px 24px}
+.dash-title{font-size:1.3rem;font-weight:700;color:#1A237E;margin-bottom:24px}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-bottom:32px}
+.stat-card{background:#fff;border-radius:10px;padding:20px 16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06);border-top:4px solid #eee}
+.stat-card.navy{border-top-color:#1A237E}
+.stat-card.gold{border-top-color:#C8963E}
+.stat-card.red{border-top-color:#CC0000}
+.stat-card.green{border-top-color:#2E7D32}
+.stat-card.teal{border-top-color:#006064}
+.stat-card.grey{border-top-color:#616161}
+.stat-num{font-size:2rem;font-weight:800;color:#1a1a2e;line-height:1;margin-bottom:6px}
+.stat-lbl{font-size:12px;color:#666;font-weight:500}
+
+.section-title{font-size:1rem;font-weight:700;color:#1A237E;margin:0 0 16px;padding-bottom:8px;border-bottom:2px solid #eee}
+.table-wrap{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);overflow:hidden;margin-bottom:32px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+thead tr{background:#1A237E}
+thead th{padding:12px 14px;color:#fff;font-size:12px;font-weight:600;letter-spacing:.5px;text-align:left;white-space:nowrap}
+tbody tr:nth-child(even){background:#F7F8FC}
+tbody tr:hover{background:#EEF1FF}
+tbody td{padding:10px 14px;font-size:13px;color:#333;border-bottom:1px solid #f0f0f0;white-space:nowrap}
+.pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700}
+.pill-active{background:#E8F5E9;color:#2E7D32}
+.pill-qualified{background:#E3F2FD;color:#0D47A1}
+.pill-disqualified{background:#FFF3E0;color:#E65100}
+.pill-unsubscribed{background:#EEEEEE;color:#616161}
+.pill-yes{background:#E8F5E9;color:#2E7D32}
+.pill-no{background:#FFEBEE;color:#B71C1C}
+.pill-pending{background:#FFF8E1;color:#F57C00}
+
+.refresh-btn{background:#1A237E;color:#fff;border:none;padding:9px 18px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:20px}
+.refresh-btn:hover{background:#141a5e}
+
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;z-index:99;font-size:18px;font-weight:600;color:#1A237E}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="loginView">
+  <div class="login-card">
+    <div class="login-logo">CC</div>
+    <h1>Admin Dashboard</h1>
+    <p>Enter your admin PIN to continue</p>
+    <div class="pin-wrap" id="pinWrap">
+      <input type="password" class="pin-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="PIN digit 1">
+      <input type="password" class="pin-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="PIN digit 2">
+      <input type="password" class="pin-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="PIN digit 3">
+      <input type="password" class="pin-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="PIN digit 4">
+      <input type="password" class="pin-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="PIN digit 5">
+      <input type="password" class="pin-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="PIN digit 6">
+    </div>
+    <div class="err-msg" id="pinErr"></div>
+    <button class="btn" id="pinBtn">Enter Dashboard →</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash" id="dashView">
+  <div class="loading-overlay" id="loadingOverlay">⏳ Loading data…</div>
+
+  <nav class="dash-nav">
+    <div class="dash-nav-brand">
+      <div class="dash-nav-logo">CC</div>
+      Cozain Consulting — Admin
+    </div>
+    <button class="logout-btn" id="logoutBtn">Log Out</button>
+  </nav>
+
+  <div class="dash-body">
+    <div class="dash-title" id="dashDate"></div>
+
+    <button class="refresh-btn" id="refreshBtn">🔄 Refresh Data</button>
+
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card navy"><div class="stat-num" id="sTot">—</div><div class="stat-lbl">Total Leads</div></div>
+      <div class="stat-card green"><div class="stat-num" id="sQual">—</div><div class="stat-lbl">Qualified</div></div>
+      <div class="stat-card gold"><div class="stat-num" id="sPay">—</div><div class="stat-lbl">Payment Sent</div></div>
+      <div class="stat-card teal"><div class="stat-num" id="sAct">—</div><div class="stat-lbl">Active</div></div>
+      <div class="stat-card grey"><div class="stat-num" id="sUn">—</div><div class="stat-lbl">Unsubscribed</div></div>
+      <div class="stat-card red"><div class="stat-num" id="sCon">—</div><div class="stat-lbl">Contact Forms</div></div>
+      <div class="stat-card red"><div class="stat-num" id="sBlk">—</div><div class="stat-lbl">Blocked</div></div>
+    </div>
+
+    <div class="section-title">Recent Leads (Last 20)</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th><th>Name</th><th>Email</th>
+            <th>Status</th><th>Qualified</th><th>reCAPTCHA Score</th>
+          </tr>
+        </thead>
+        <tbody id="leadsBody"><tr><td colspan="6" style="text-align:center;padding:24px;color:#888">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var stored = '';
+
+  // PIN boxes — auto-advance
+  var boxes = document.querySelectorAll('.pin-box');
+  boxes.forEach(function(box, i){
+    box.addEventListener('input', function(){
+      this.value = this.value.replace(/[^0-9]/g,'');
+      if(this.value && i < boxes.length - 1) boxes[i+1].focus();
+    });
+    box.addEventListener('keydown', function(e){
+      if(e.key==='Backspace' && !this.value && i > 0) boxes[i-1].focus();
+    });
+  });
+
+  function getPin(){
+    var p=''; boxes.forEach(function(b){ p+=b.value; }); return p;
+  }
+
+  document.getElementById('pinBtn').addEventListener('click', doLogin);
+  document.addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+
+  function doLogin(){
+    var pin = getPin();
+    if(pin.length < 6){ document.getElementById('pinErr').textContent='Please enter your 6-digit PIN.'; return; }
+    stored = pin;
+    document.getElementById('pinBtn').disabled = true;
+    document.getElementById('pinErr').textContent = '';
+    loadDash(pin);
+  }
+
+  function loadDash(pin){
+    document.getElementById('loginView').style.display='none';
+    document.getElementById('dashView').style.display='block';
+    document.getElementById('loadingOverlay').style.display='flex';
+    document.getElementById('dashDate').textContent = 'Dashboard — ' + new Date().toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+    google.script.run
+      .withSuccessHandler(function(data){
+        document.getElementById('loadingOverlay').style.display='none';
+        if(!data.auth){
+          document.getElementById('dashView').style.display='none';
+          document.getElementById('loginView').style.display='flex';
+          document.getElementById('pinErr').textContent='Incorrect PIN. Please try again.';
+          document.getElementById('pinBtn').disabled=false;
+          boxes.forEach(function(b){ b.value=''; }); boxes[0].focus();
+          return;
+        }
+        renderDash(data);
+      })
+      .withFailureHandler(function(e){
+        document.getElementById('loadingOverlay').style.display='none';
+        alert('Error loading dashboard: ' + e.message);
+      })
+      .getAdminData(pin);
+  }
+
+  function renderDash(data){
+    var s = data.stats || {};
+    document.getElementById('sTot').textContent  = s.total  || 0;
+    document.getElementById('sQual').textContent = s.qualified||0;
+    document.getElementById('sPay').textContent  = s.paymentOut||0;
+    document.getElementById('sAct').textContent  = s.active ||0;
+    document.getElementById('sUn').textContent   = s.unsub  ||0;
+    document.getElementById('sCon').textContent  = s.contacts||0;
+    document.getElementById('sBlk').textContent  = s.blocked||0;
+
+    var tbody = document.getElementById('leadsBody');
+    tbody.innerHTML = '';
+    var rows = data.recent || [];
+    if(!rows.length){
+      tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:24px;color:#888">No leads yet.</td></tr>';
+      return;
+    }
+    rows.forEach(function(r){
+      var statusCls = { active:'pill-active', qualified:'pill-qualified', disqualified:'pill-disqualified', unsubscribed:'pill-unsubscribed' }[r.status]||'pill-pending';
+      var qualCls   = { yes:'pill-yes', no:'pill-no', pending:'pill-pending' }[r.qualified]||'pill-pending';
+      var score = r.score !== undefined && r.score !== '' ? parseFloat(r.score).toFixed(2) : '—';
+      var scoreColor = score >= 0.7 ? '#2E7D32' : score >= 0.5 ? '#E65100' : '#B71C1C';
+      tbody.innerHTML += '<tr>' +
+        '<td>' + (r.date||'') + '</td>' +
+        '<td><strong>' + esc(r.name) + '</strong></td>' +
+        '<td style="color:#1A237E">' + esc(r.email) + '</td>' +
+        '<td><span class="pill '+statusCls+'">' + (r.status||'') + '</span></td>' +
+        '<td><span class="pill '+qualCls+'">' + (r.qualified||'pending') + '</span></td>' +
+        '<td style="color:'+scoreColor+';font-weight:700">' + score + '</td>' +
+        '</tr>';
+    });
+  }
+
+  document.getElementById('refreshBtn').addEventListener('click', function(){
+    document.getElementById('loadingOverlay').style.display='flex';
+    loadDash(stored);
+  });
+  document.getElementById('logoutBtn').addEventListener('click', function(){
+    stored='';
+    document.getElementById('dashView').style.display='none';
+    document.getElementById('loginView').style.display='flex';
+    document.getElementById('pinBtn').disabled=false;
+    boxes.forEach(function(b){ b.value=''; }); boxes[0].focus();
+  });
+
+  function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+})();
+</script>
+</body>
+</html>
